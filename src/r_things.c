@@ -967,7 +967,12 @@ INT32 R_GetTranslationIndexForThing(mobj_t *mobj, skincolornum_t color)
 	if (R_ThingIsFlashing(mobj)) // Bosses "flash"
 	{
 		if (mobj->type == MT_CYBRAKDEMON || mobj->colorized)
-			return TC_ALLWHITE;
+		{
+			if (cv_photosensitive.value)
+				return TC_BOSS;
+			else
+				return TC_ALLWHITE;
+		}
 		else if (mobj->type == MT_METALSONIC_BATTLE)
 			return TC_METALSONIC;
 		else
@@ -2253,6 +2258,25 @@ static void R_ProjectSprite(mobj_t *thing)
 		trans = (oldthing->frame & FF_TRANSMASK) >> FF_TRANSSHIFT;
 		if (!R_BlendLevelVisible(blendmode, trans))
 			return;
+	}
+	else if (oldthing->type == MT_SPINDUST || thing->type == MT_SPINDUST) // We must define spindust here for accessibility when the camera crams itself into a really bad spot
+	{
+		if (thing->state == S_SPINDUST3 || thing->state == S_SPINDUST_BUBBLE3 || thing->state == S_SPINDUST_FIRE3)
+		{
+			if (cv_photosensitive.value)
+				trans = tr_trans70;
+			else
+				trans = tr_trans30;
+		}
+		else if (thing->state == S_SPINDUST4 || thing->state == S_SPINDUST_BUBBLE4 || thing->state == S_SPINDUST_FIRE4)
+		{
+			if (cv_photosensitive.value)
+				trans = tr_trans80;
+			else
+				trans = tr_trans60;
+		}
+		else if (cv_photosensitive.value)
+			trans = tr_trans60;
 	}
 	else
 		trans = 0;
@@ -3817,7 +3841,7 @@ boolean R_ThingIsFlashing(mobj_t *thing)
 	if (thing == NULL)
 		return false;
 
-	return (thing->flags & (MF_ENEMY|MF_BOSS)) && (thing->flags2 & MF2_FRET) && !(thing->flags & MF_GRENADEBOUNCE) && (leveltime & 1);
+	return (thing->flags & (MF_ENEMY|MF_BOSS)) && (thing->flags2 & MF2_FRET) && !(thing->flags & MF_GRENADEBOUNCE) && (cv_photosensitive.value || leveltime & 1);
 }
 
 // Offsets MT_OVERLAY towards the camera at render-time - Works in splitscreen!

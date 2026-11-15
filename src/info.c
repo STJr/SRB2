@@ -3401,16 +3401,16 @@ state_t states[NUMSTATES] =
 	// Spindash dust
 	{SPR_DUST,                          0, 7, NULL, 0, 0, S_SPINDUST2, 0}, // S_SPINDUST1
 	{SPR_DUST,                          1, 6, NULL, 0, 0, S_SPINDUST3, 0}, // S_SPINDUST2
-	{SPR_DUST,               FF_TRANS30|2, 4, NULL, 0, 0, S_SPINDUST4, 0}, // S_SPINDUST3
-	{SPR_DUST,               FF_TRANS60|3, 3, NULL, 0, 0, S_NULL, 0}, // S_SPINDUST4
+	{SPR_DUST,                          2, 4, NULL, 0, 0, S_SPINDUST4, 0}, // S_SPINDUST3
+	{SPR_DUST,                          3, 3, NULL, 0, 0, S_NULL, 0}, // S_SPINDUST4
 	{SPR_BUBL,                          0, 7, NULL, 0, 0, S_SPINDUST_BUBBLE2, 0}, // S_SPINDUST_BUBBLE1
 	{SPR_BUBL,                          0, 6, NULL, 0, 0, S_SPINDUST_BUBBLE3, 0}, // S_SPINDUST_BUBBLE2
-	{SPR_BUBL,               FF_TRANS30|0, 4, NULL, 0, 0, S_SPINDUST_BUBBLE4, 0}, // S_SPINDUST_BUBBLE3
-	{SPR_BUBL,               FF_TRANS60|0, 3, NULL, 0, 0, S_NULL, 0}, // S_SPINDUST_BUBBLE4
+	{SPR_BUBL,                          0, 4, NULL, 0, 0, S_SPINDUST_BUBBLE4, 0}, // S_SPINDUST_BUBBLE3
+	{SPR_BUBL,                          0, 3, NULL, 0, 0, S_NULL, 0}, // S_SPINDUST_BUBBLE4
 	{SPR_FPRT,            FF_FULLBRIGHT|0, 7, NULL, 0, 0, S_SPINDUST_FIRE2, 0}, // S_SPINDUST_FIRE1
 	{SPR_FPRT,            FF_FULLBRIGHT|0, 6, NULL, 0, 0, S_SPINDUST_FIRE3, 0}, // S_SPINDUST_FIRE2
-	{SPR_FPRT, FF_FULLBRIGHT|FF_TRANS30|0, 4, NULL, 0, 0, S_SPINDUST_FIRE4, 0}, // S_SPINDUST_FIRE3
-	{SPR_FPRT, FF_FULLBRIGHT|FF_TRANS60|0, 3, NULL, 0, 0, S_NULL, 0}, // S_SPINDUST_FIRE4
+	{SPR_FPRT,            FF_FULLBRIGHT|0, 4, NULL, 0, 0, S_SPINDUST_FIRE4, 0}, // S_SPINDUST_FIRE3
+	{SPR_FPRT,            FF_FULLBRIGHT|0, 3, NULL, 0, 0, S_NULL, 0}, // S_SPINDUST_FIRE4
 
 
 	{SPR_TFOG, FF_FULLBRIGHT|FF_TRANS50,    2, NULL, 0, 0, S_FOG2, 0},  // S_FOG1

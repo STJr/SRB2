@@ -5973,12 +5973,17 @@ void T_LaserFlash(laserthink_t *flash)
 			if (!(fflr->fofflags & FOF_EXISTS))
 				break;
 
-			if (leveltime & 2)
-				//fflr->flags |= FOF_RENDERALL;
-				fflr->alpha = 0xB0;
+			if (!(cv_photosensitive.value))
+			{
+				if (leveltime & 2)
+					//fflr->flags |= FOF_RENDERALL;
+					fflr->alpha = 0xB0;
+				else
+					//fflr->flags &= ~FOF_RENDERALL;
+					fflr->alpha = 0x90;
+			}
 			else
-				//fflr->flags &= ~FOF_RENDERALL;
-				fflr->alpha = 0x90;
+				fflr->alpha = 0xB0;
 
 			top    = P_GetFFloorTopZAt   (fflr, sector->soundorg.x, sector->soundorg.y);
 			bottom = P_GetFFloorBottomZAt(fflr, sector->soundorg.x, sector->soundorg.y);
