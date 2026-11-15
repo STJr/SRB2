@@ -2925,7 +2925,11 @@ static void P_ProcessLineSpecial(line_t *line, mobj_t *mo, sector_t *callsec)
 
 		case 444: // Earthquake camera
 		{
-			quake.intensity = line->args[1] << FRACBITS;
+			if ((line->args[1] > 2) && cv_photosensitive.value)
+				quake.intensity = 2 << FRACBITS;
+			else
+				quake.intensity = line->args[1] << FRACBITS;
+
 			quake.radius = line->args[2] << FRACBITS;
 			quake.time = line->args[0];
 
@@ -2933,7 +2937,11 @@ static void P_ProcessLineSpecial(line_t *line, mobj_t *mo, sector_t *callsec)
 
 			// reasonable defaults.
 			if (!quake.intensity)
-				quake.intensity = 8<<FRACBITS;
+				if (cv_photosensitive.value)
+					quake.intensity = 2<<FRACBITS;
+				else
+					quake.intensity = 8<<FRACBITS;
+
 			if (!quake.radius)
 				quake.radius = 512<<FRACBITS;
 			break;

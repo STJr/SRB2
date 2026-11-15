@@ -3011,7 +3011,11 @@ static int lib_pStartQuake(lua_State *L)
 	quake.radius = luaL_optinteger(L, 4, 512*FRACUNIT);
 
 	// These things are actually used in 2.1.
-	quake.intensity = q_intensity;
+	if (cv_photosensitive.value && quake.intensity > 2*FRACUNIT)
+		quake.intensity = 2*FRACUNIT;
+	else
+		quake.intensity = q_intensity;
+
 	quake.time = q_time;
 	return 0;
 }

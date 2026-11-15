@@ -129,10 +129,20 @@ void T_LightningFlash(lightflash_t *flash)
   */
 void P_SpawnLightningFlash(sector_t *sector)
 {
+	INT32 maxlight;
 	INT32 minlight;
-	lightflash_t *flash;
 
 	minlight = sector->lightlevel;
+
+	// if (cv_photosensitive.value)
+	// 	maxlight = (255 < minlight+40) ? 255 : minlight+40;
+	// else
+	// 	maxlight = 255;
+	// KEYWORD photosensitive
+	maxlight = (255 < minlight+24) ? 255 : minlight+24;
+
+	lightflash_t *flash;
+
 
 	if (sector->lightingdata)
 	{
@@ -155,7 +165,7 @@ void P_SpawnLightningFlash(sector_t *sector)
 
 	flash->thinker.function = (actionf_p1)T_LightningFlash;
 	flash->sector = sector;
-	flash->maxlight = 255;
+	flash->maxlight = maxlight;
 	flash->minlight = minlight;
 	sector->lightlevel = (INT16)flash->maxlight;
 

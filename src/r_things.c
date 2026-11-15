@@ -2261,17 +2261,24 @@ static void R_ProjectSprite(mobj_t *thing)
 	}
 	else if (oldthing->type == MT_SPINDUST || thing->type == MT_SPINDUST) // We must define spindust here for accessibility when the camera crams itself into a really bad spot
 	{
-		if (thing->state == S_SPINDUST3 || thing->state == S_SPINDUST_BUBBLE3 || thing->state == S_SPINDUST_FIRE3)
+		if (thing->state == &states[S_SPINDUST2] || thing->state == &states[S_SPINDUST_BUBBLE2] || thing->state == &states[S_SPINDUST_FIRE2])
 		{
 			if (cv_photosensitive.value)
 				trans = tr_trans70;
 			else
-				trans = tr_trans30;
+				trans = tr_trans10;
 		}
-		else if (thing->state == S_SPINDUST4 || thing->state == S_SPINDUST_BUBBLE4 || thing->state == S_SPINDUST_FIRE4)
+		if (thing->state == &states[S_SPINDUST3] || thing->state == &states[S_SPINDUST_BUBBLE3] || thing->state == &states[S_SPINDUST_FIRE3])
 		{
 			if (cv_photosensitive.value)
 				trans = tr_trans80;
+			else
+				trans = tr_trans30;
+		}
+		else if (thing->state == &states[S_SPINDUST4] || thing->state == &states[S_SPINDUST_BUBBLE4] || thing->state == &states[S_SPINDUST_FIRE4])
+		{
+			if (cv_photosensitive.value)
+				trans = tr_trans90;
 			else
 				trans = tr_trans60;
 		}
