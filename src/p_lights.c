@@ -18,6 +18,7 @@
 #include "z_zone.h"
 #include "m_random.h"
 #include "netcode/d_netcmd.h"
+#include "r_main.h"
 
 /** Removes any active lighting effects in a sector.
   *
@@ -129,17 +130,14 @@ void T_LightningFlash(lightflash_t *flash)
   */
 void P_SpawnLightningFlash(sector_t *sector)
 {
+	if (cv_photosensitive.value)
+		return;
+
 	INT32 maxlight;
 	INT32 minlight;
 
 	minlight = sector->lightlevel;
-
-	// if (cv_photosensitive.value)
-	// 	maxlight = (255 < minlight+40) ? 255 : minlight+40;
-	// else
-	// 	maxlight = 255;
-	// KEYWORD photosensitive
-	maxlight = (255 < minlight+24) ? 255 : minlight+24;
+	maxlight = 255;
 
 	lightflash_t *flash;
 

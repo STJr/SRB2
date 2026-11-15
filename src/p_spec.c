@@ -2937,10 +2937,12 @@ static void P_ProcessLineSpecial(line_t *line, mobj_t *mo, sector_t *callsec)
 
 			// reasonable defaults.
 			if (!quake.intensity)
+			{
 				if (cv_photosensitive.value)
 					quake.intensity = 2<<FRACBITS;
 				else
 					quake.intensity = 8<<FRACBITS;
+			}
 
 			if (!quake.radius)
 				quake.radius = 512<<FRACBITS;
