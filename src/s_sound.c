@@ -1535,6 +1535,17 @@ ReadMusicDefFields (UINT16 wadnum, int line, boolean fields, char *stoken,
 			}
 		}
 	}
+	else if (!stricmp(stoken, "clear"))
+	{
+		musicdef_t **next = &musicdefstart->next;
+		def = *next;
+
+		for (def = *next; def; def = *next)
+		{
+			*next = def->next;
+			Z_Free(def);
+		}
+	}
 	else
 	{
 		version = (*versionp);
