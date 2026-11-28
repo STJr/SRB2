@@ -355,6 +355,14 @@ static boolean Lua_CanChange(const char *valstr)
 	return result;
 }
 
+static int Lua_SortPossibleValues(const void *pv1, const void *pv2)
+{
+	const CV_PossibleValue_t cvpv1 = *(const CV_PossibleValue_t *)pv1;
+	const CV_PossibleValue_t cvpv2 = *(const CV_PossibleValue_t *)pv2;
+
+	return cvpv1.value - cvpv2.value;
+}
+
 static int lib_cvRegisterVar(lua_State *L)
 {
 	const char *k;
@@ -488,8 +496,9 @@ static int lib_cvRegisterVar(lua_State *L)
 				}
 
 				if (minmax_unset && minmax_unset != 3)
-					FIELDERROR("PossibleValue", "custom PossibleValue table requires requires both MIN and MAX keys if one is present");
+					FIELDERROR("PossibleValue", "custom PossibleValue table requires both MIN and MAX keys if one is present");
 
+				qsort(cvpv, i, sizeof(CV_PossibleValue_t), Lua_SortPossibleValues);
 				cvpv[i].value = 0;
 				cvpv[i].strvalue = NULL;
 				cvar->PossibleValue = cvpv;
