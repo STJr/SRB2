@@ -514,7 +514,7 @@ static void InitialiseAudioConversion(moviedecodeworker_t *worker)
 	))
 		I_Error("libav: cannot allocate resampling context");
 #endif
-		
+
 
 	if (!worker->resamplingcontext)
 		I_Error("libav: cannot allocate resampling context");
@@ -879,7 +879,7 @@ static void ParseVideoFrame(moviedecodeworker_t *worker)
 	worker->nextframeid++;
 
 	frame->pts = worker->frame->pts;
-	frame->duration = 
+	frame->duration =
 #if LIBAVUTIL_VERSION_MAJOR < 59 // FF_API_PKT_DURATION
 	worker->frame->pkt_duration;
 #else
@@ -947,7 +947,7 @@ static void ParseAudioFrame(moviedecodeworker_t *worker)
 #if LIBAVUTIL_VERSION_MAJOR < 59 // FF_API_OLD_CHANNEL_LAYOUT
 		worker->frame->channels,
 #else
-		worker->frame->ch_layout.nb_channels, 
+		worker->frame->ch_layout.nb_channels,
 #endif
 		maxsamples,
 		AV_SAMPLE_FMT_S16, 1
@@ -1574,7 +1574,7 @@ void MovieDecode_CopyAudioSamples(movie_t *movie, void *mem, size_t size)
 	// Here, if using packed audio, the sample size includes both channels
 	INT32 samplesize = av_get_bytes_per_sample(AV_SAMPLE_FMT_S16);
 	if (!av_sample_fmt_is_planar(AV_SAMPLE_FMT_S16))
-		samplesize *= 
+		samplesize *=
 #if LIBAVUTIL_VERSION_MAJOR < 59 // FF_API_OLD_CHANNEL_LAYOUT
 		codeccontext->channels;
 #else
