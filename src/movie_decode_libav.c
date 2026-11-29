@@ -702,7 +702,7 @@ static void ParseSubtitleFrame(moviedecodeworker_t *worker, AVSubtitle *subtitle
 		textwithoutass = ass;
 	}
 
-	frame.text = malloc(strlen(textwithoutass));
+	frame.text = malloc(strlen(textwithoutass) + 1);
 	if (!frame.text)
 		I_Error("libav: cannot allocate subtitle text");
 
