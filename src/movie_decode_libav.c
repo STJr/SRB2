@@ -582,6 +582,7 @@ static void FlushSubtitleFrameQueue(moviebuffer_t *queue)
 	{
 		moviesubtitleframe_t *frame = PeekBuffer(queue);
 		avsubtitle_free(&frame->subtitle);
+		free(frame->text);
 		DequeueBuffer(queue, NULL);
 	}
 }
