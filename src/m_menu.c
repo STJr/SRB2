@@ -1314,7 +1314,7 @@ static menuitem_t OP_VideoOptionsMenu[] =
 #endif
 
 	{IT_HEADER, NULL, "Accessibility", NULL, 30},
-	{IT_STRING | IT_CVAR | IT_CV_NORMAL, NULL, "Photosensitive Mode", &cv_photosensitive, 36},
+	{IT_STRING | IT_CVAR | IT_CV_NORMAL, NULL, "Suppress Flashes/Screenshake, &cv_photosensitive, 36},
 	{IT_STRING | IT_CVAR | IT_CV_SLIDER, NULL, "Brightness", &cv_globalgamma,41},
 	{IT_STRING | IT_CVAR | IT_CV_SLIDER, NULL, "Saturation", &cv_globalsaturation, 46},
 	{IT_SUBMENU|IT_STRING, NULL, "Color Profile Settings...",     &OP_ColorOptionsDef,  51},
