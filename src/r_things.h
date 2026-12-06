@@ -92,6 +92,8 @@ boolean R_ThingIsFullDark (mobj_t *thing);
 
 boolean R_ThingIsFlashing (mobj_t *thing);
 
+boolean R_ThingIsPhotosensitive (mobj_t *thing);
+
 INT32 R_GetTranslationIndexForThing(mobj_t *mobj, skincolornum_t color);
 UINT8 *R_GetTranslationForThing(mobj_t *mobj, skincolornum_t color, UINT16 translation);
 transnum_t R_GetThingTransTable(fixed_t alpha, transnum_t transmap);

@@ -1392,6 +1392,9 @@ boolean HWR_DrawModel(gl_vissprite_t *spr)
 			Surf.PolyColor.s.alpha = (spr->mobj->flags2 & MF2_SHADOW) ? 0x40 : 0xff;
 			Surf.PolyFlags = HWR_GetBlendModeFlag(blendmode);
 		}
+
+		if (cv_photosensitive.value && R_ThingIsPhotosensitive(spr->mobj))
+			Surf.PolyColor.s.alpha = FixedMul(Surf.PolyColor.s.alpha, 2*FRACUNIT/3);
 		
 		if (newalpha < FRACUNIT)
 		{

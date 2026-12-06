@@ -2259,34 +2259,11 @@ static void R_ProjectSprite(mobj_t *thing)
 		if (!R_BlendLevelVisible(blendmode, trans))
 			return;
 	}
-	else if (oldthing->type == MT_SPINDUST || thing->type == MT_SPINDUST) // We must define spindust here for accessibility when the camera crams itself into a really bad spot
-	{
-		if (thing->state == &states[S_SPINDUST2] || thing->state == &states[S_SPINDUST_BUBBLE2] || thing->state == &states[S_SPINDUST_FIRE2])
-		{
-			if (cv_photosensitive.value)
-				trans = tr_trans70;
-			else
-				trans = tr_trans10;
-		}
-		if (thing->state == &states[S_SPINDUST3] || thing->state == &states[S_SPINDUST_BUBBLE3] || thing->state == &states[S_SPINDUST_FIRE3])
-		{
-			if (cv_photosensitive.value)
-				trans = tr_trans80;
-			else
-				trans = tr_trans30;
-		}
-		else if (thing->state == &states[S_SPINDUST4] || thing->state == &states[S_SPINDUST_BUBBLE4] || thing->state == &states[S_SPINDUST_FIRE4])
-		{
-			if (cv_photosensitive.value)
-				trans = tr_trans90;
-			else
-				trans = tr_trans60;
-		}
-		else if (cv_photosensitive.value)
-			trans = tr_trans60;
-	}
 	else
 		trans = 0;
+
+	if (cv_photosensitive.value && R_ThingIsPhotosensitive(oldthing))
+		trans = R_GetThingTransTable(FRACUNIT/3, trans);
 
 	if ((oldthing->flags2 & MF2_LINKDRAW) && oldthing->tracer)
 		trans = R_GetThingTransTable(oldthing->tracer->alpha, trans);
@@ -3849,6 +3826,11 @@ boolean R_ThingIsFlashing(mobj_t *thing)
 		return false;
 
 	return (thing->flags & (MF_ENEMY|MF_BOSS)) && (thing->flags2 & MF2_FRET) && !(thing->flags & MF_GRENADEBOUNCE) && (cv_photosensitive.value || leveltime & 1);
+}
+
+boolean R_ThingIsPhotosensitive(mobj_t *thing)
+{
+	return ((thing->frame & FF_PHOTOSENSITIVE) || (thing->renderflags & RF_PHOTOSENSITIVE));
 }
 
 // Offsets MT_OVERLAY towards the camera at render-time - Works in splitscreen!

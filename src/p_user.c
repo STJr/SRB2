@@ -9228,10 +9228,7 @@ void P_Earthquake(mobj_t *inflictor, mobj_t *source, fixed_t radius)
 	if (inflictor->player && P_IsLocalPlayer(inflictor->player))
 	{
 		quake.epicenter = NULL;
-		if (cv_photosensitive.value)
-			quake.intensity = 2*inflictor->scale;
-		else
-			quake.intensity = 8*inflictor->scale;
+		quake.intensity = 8*inflictor->scale;
 		
 		quake.time = 8;
 		quake.radius = scaledradius;

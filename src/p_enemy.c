@@ -12704,10 +12704,7 @@ void A_MineExplode(void *data)
 
 	quake.epicenter = NULL;
 	quake.radius = FixedMul(512*FRACUNIT, actor->scale);
-	if (cv_photosensitive.value)
-		quake.intensity = 2*FRACUNIT;
-	else
-		quake.intensity = 8*FRACUNIT;
+	quake.intensity = 8*FRACUNIT;
 	
 	quake.time = TICRATE/3;
 
@@ -14020,10 +14017,7 @@ void A_TNTExplode(void *data)
 	epicenter.x = actor->x;
 	epicenter.y = actor->y;
 	epicenter.z = actor->z;
-	if (cv_photosensitive.value)
-		quake.intensity = 2*FRACUNIT;
-	else
-		quake.intensity = 9*FRACUNIT;
+	quake.intensity = 9*FRACUNIT;
 
 	quake.time = TICRATE/6;
 	quake.epicenter = &epicenter;
