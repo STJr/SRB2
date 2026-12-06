@@ -13260,6 +13260,7 @@ void A_DoNPCSkid(void *data)
 		mobj_t *particle = P_SpawnMobjFromMobj(actor, 0, 0, 0, MT_SPINDUST);
 		if (!P_MobjWasRemoved(particle))
 		{
+			particle->renderflags |= RF_PHOTOSENSITIVE;
 			particle->tics = 10;
 
 			P_SetScale(particle, 2*actor->scale/3, true);
