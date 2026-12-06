@@ -926,19 +926,17 @@ static boolean HWR_BlendMidtextureSurface(FSurfaceInfo *pSurf)
 
 	pSurf->PolyColor.s.alpha = 0xFF;
 
-	if (!gl_curline->polyseg)
+	if (gl_linedef->blendmode && gl_linedef->blendmode != AST_FOG)
 	{
-		if (gl_linedef->blendmode && gl_linedef->blendmode != AST_FOG)
-		{
-			if (gl_linedef->alpha >= 0 && gl_linedef->alpha < FRACUNIT)
-				blendmode = HWR_SurfaceBlend(gl_linedef->blendmode, R_GetLinedefTransTable(gl_linedef->alpha), pSurf);
-			else
-				blendmode = HWR_GetBlendModeFlag(gl_linedef->blendmode);
-		}
-		else if (gl_linedef->alpha >= 0 && gl_linedef->alpha < FRACUNIT)
-			blendmode = HWR_TranstableToAlpha(R_GetLinedefTransTable(gl_linedef->alpha), pSurf);
+		if (gl_linedef->alpha >= 0 && gl_linedef->alpha < FRACUNIT)
+			blendmode = HWR_SurfaceBlend(gl_linedef->blendmode, R_GetLinedefTransTable(gl_linedef->alpha), pSurf);
+		else
+			blendmode = HWR_GetBlendModeFlag(gl_linedef->blendmode);
 	}
-	else if (gl_curline->polyseg->translucency > 0)
+	else if (gl_linedef->alpha >= 0 && gl_linedef->alpha < FRACUNIT)
+		blendmode = HWR_TranstableToAlpha(R_GetLinedefTransTable(gl_linedef->alpha), pSurf);
+
+	if (gl_curline->polyseg && gl_curline->polyseg->translucency > 0)
 	{
 		// Polyobject translucency is done differently
 		if (gl_curline->polyseg->translucency >= NUMTRANSMAPS) // wall not drawn
@@ -1297,7 +1295,7 @@ static void HWR_ProcessSeg(void)
 				texturevpeg += gl_sidedef->rowoffset + gl_sidedef->offsety_top;
 
 			// This is so that it doesn't overflow and screw up the wall, it doesn't need to go higher than the texture's height anyway
-			texturevpeg %= texheightscaled;
+			texturevpeg %= texheight;
 
 			wallVerts[3].t = wallVerts[2].t = texturevpeg * grTex->scaleY;
 			wallVerts[0].t = wallVerts[1].t = (texturevpeg + (gl_frontsector->ceilingheight - gl_backsector->ceilingheight) * yscale) * grTex->scaleY;
@@ -1383,7 +1381,7 @@ static void HWR_ProcessSeg(void)
 				texturevpeg += gl_sidedef->rowoffset + gl_sidedef->offsety_bottom;
 
 			// This is so that it doesn't overflow and screw up the wall, it doesn't need to go higher than the texture's height anyway
-			texturevpeg %= FixedDiv(textureheight[gl_bottomtexture], abs(gl_sidedef->scaley_bottom));
+			texturevpeg %= textureheight[gl_bottomtexture];
 
 			wallVerts[3].t = wallVerts[2].t = texturevpeg * grTex->scaleY;
 			wallVerts[0].t = wallVerts[1].t = (texturevpeg + (gl_backsector->floorheight - gl_frontsector->floorheight) * yscale) * grTex->scaleY;
@@ -1471,12 +1469,13 @@ static void HWR_ProcessSeg(void)
 			yscale = FixedToFloat(gl_sidedef->scaley_mid);
 
 			fixed_t texturevpeg;
+			fixed_t texheight = FixedDiv(textureheight[gl_sidedef->midtexture], abs(gl_sidedef->scaley_mid));
 
 			// PEGGING
 			if ((gl_linedef->flags & (ML_DONTPEGBOTTOM|ML_NOSKEW)) == (ML_DONTPEGBOTTOM|ML_NOSKEW))
-				texturevpeg = (gl_frontsector->floorheight + textureheight[gl_sidedef->midtexture] - gl_frontsector->ceilingheight) * yscale;
+				texturevpeg = (gl_frontsector->floorheight + texheight - gl_frontsector->ceilingheight) * yscale;
 			else if (gl_linedef->flags & ML_DONTPEGBOTTOM)
-				texturevpeg = (worldbottom + textureheight[gl_sidedef->midtexture] - worldtop) * yscale;
+				texturevpeg = (worldbottom + texheight - worldtop) * yscale;
 			else
 				// top of texture at top
 				texturevpeg = 0;
