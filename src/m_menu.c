@@ -7713,6 +7713,9 @@ static INT32 st_sel = 0, st_cc = 0;
 static fixed_t st_time = 0;
 static patch_t* st_radio[9];
 static patch_t* st_launchpad[4];
+static fixed_t st_authscroll = 0;
+static INT32 st_authscrolldir = 1;
+static tic_t st_authtimer = 2*TICRATE;
 
 static void M_CacheSoundTest(void)
 {
@@ -7757,6 +7760,10 @@ static void M_SoundTest(INT32 choice)
 
 	st_cc = cv_closedcaptioning.value; // hack;
 	cv_closedcaptioning.value = 1; // hack
+
+	st_authscroll = 0;
+	st_authscrolldir = 1;
+	st_authtimer = 2*TICRATE;
 
 	M_SetupNextMenu(&SR_SoundTestDef);
 }
@@ -7884,7 +7891,27 @@ static void M_DrawSoundTest(void)
 		}
 
 		if (curplaying)
-			V_DrawRightAlignedThinString(BASEVIDWIDTH-16, 46, V_ALLOWLOWERCASE, curplaying->authors);
+		{
+			x = BASEVIDWIDTH-16;
+			i = V_ThinStringWidth(curplaying->authors, 0);
+			if (i > BASEVIDWIDTH-32)
+			{
+				if (!st_authtimer)
+				{
+					y = (i - (BASEVIDWIDTH-32)) << FRACBITS;
+					st_authscroll += st_authscrolldir * renderdeltatics;
+					if (st_authscroll >= y<<1 || st_authscroll <= 0)
+					{
+						st_authtimer = 2*TICRATE;
+						st_authscrolldir *= -1;
+					}
+				}
+				else if (renderisnewtic)
+					st_authtimer--;
+				x += st_authscroll>>(FRACBITS+1);
+			}
+			V_DrawRightAlignedThinString(x, 46, V_ALLOWLOWERCASE, curplaying->authors);
+		}
 	}
 
 	V_DrawFill(165, 60, 140, 112, 159);
@@ -7963,7 +7990,33 @@ static void M_DrawSoundTest(void)
 			}
 			else
 			{
-				V_DrawString(x, y, (t == st_sel ? V_YELLOWMAP : 0)|V_ALLOWLOWERCASE, soundtestdefs[t]->title);
+				if (V_StringWidth(soundtestdefs[t]->title, 0) <= 135)
+					V_DrawString(x, y, (t == st_sel ? V_YELLOWMAP : 0)|V_ALLOWLOWERCASE, soundtestdefs[t]->title);
+				else if (V_ThinStringWidth(soundtestdefs[t]->title, 0) <= 135)
+					V_DrawThinString(x, y, (t == st_sel ? V_YELLOWMAP : 0)|V_ALLOWLOWERCASE, soundtestdefs[t]->title);
+				else
+				{
+					INT32 dotswidth = V_ThinStringWidth("...", V_ALLOWLOWERCASE);
+					INT32 newstringwidth = 0;
+					INT32 c;
+					size_t j = 0;
+					for (j = 0; j < strlen(soundtestdefs[t]->title); j++)
+					{
+						if (newstringwidth + dotswidth > 135)
+							break;
+						// Borrowed from V_FontStringWidth
+						c = soundtestdefs[t]->title[j] - FONTSTART;
+						if (c < 0 || c >= FONTSIZE || !tny_font.chars[c])
+							newstringwidth += tny_font.spacewidth;
+						else
+							newstringwidth += tny_font.chars[c]->width + tny_font.kerning;
+					}
+					char tempstring[36];
+					strlcpy(tempstring, soundtestdefs[t]->title, j);
+					strcat(tempstring, "...");
+					tempstring[j + 4] = '\0';
+					V_DrawThinString(x, y, (t == st_sel ? V_YELLOWMAP : 0)|V_ALLOWLOWERCASE, tempstring);
+				}
 				if (curplaying == soundtestdefs[t])
 				{
 					V_DrawFill(165+140-9, y-4, 8, 16, 150);
@@ -8033,6 +8086,9 @@ static void M_HandleSoundTest(INT32 choice)
 				cv_closedcaptioning.value = st_cc; // hack
 				S_StartSoundFromEverywhere(sfx_skid);
 				cv_closedcaptioning.value = 1; // hack
+				st_authscroll = 0;
+				st_authscrolldir = 1;
+				st_authtimer = 2*TICRATE;
 			}
 			break;
 		case KEY_ESCAPE:
@@ -8047,6 +8103,9 @@ static void M_HandleSoundTest(INT32 choice)
 				curplaying = soundtestdefs[st_sel];
 				st_time = 0;
 				CV_AddValue(&cv_soundtest, 1);
+				st_authscroll = 0;
+				st_authscrolldir = 1;
+				st_authtimer = 2*TICRATE;
 			}
 			break;
 		case KEY_LEFTARROW:
@@ -8057,6 +8116,9 @@ static void M_HandleSoundTest(INT32 choice)
 				curplaying = soundtestdefs[st_sel];
 				st_time = 0;
 				CV_AddValue(&cv_soundtest, -1);
+				st_authscroll = 0;
+				st_authscrolldir = 1;
+				st_authtimer = 2*TICRATE;
 			}
 			break;
 		case KEY_ENTER:
@@ -8080,6 +8142,9 @@ static void M_HandleSoundTest(INT32 choice)
 				curplaying = NULL;
 				S_StartSoundFromEverywhere(sfx_lose);
 			}
+			st_authscroll = 0;
+			st_authscrolldir = 1;
+			st_authtimer = 2*TICRATE;
 			break;
 
 		default:
