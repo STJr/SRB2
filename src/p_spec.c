@@ -4564,7 +4564,8 @@ static void P_ProcessExitSector(player_t *player, mtag_t sectag)
 		{
 			if (lines[lineindex].stringargs[1])
 			{
-				nextmapoverride = (INT16)(G_GetMapNumber(lines[lineindex].stringargs[1]));
+
+				nextmapoverride = (INT16)(G_GetNextMapNumber(lines[lineindex].stringargs[1]));
 				usecompat = false;
 			}
 			else
@@ -4583,7 +4584,7 @@ static void P_ProcessExitSector(player_t *player, mtag_t sectag)
 		{
 			if (lines[lineindex].stringargs[0])
 			{
-				nextmapoverride = (INT16)(G_GetMapNumber(lines[lineindex].stringargs[0]));
+				nextmapoverride = (INT16)(G_GetNextMapNumber(lines[lineindex].stringargs[0]));
 				usecompat = false;
 			}
 			else
