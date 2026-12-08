@@ -1317,9 +1317,9 @@ boolean HWR_DrawModel(gl_vissprite_t *spr)
 			if (R_ThingIsFullDark(spr->mobj))
 				lightlevel = 0;
 			else if (R_ThingIsSemiBright(spr->mobj))
-				lightlevel = 128 + (*sector->lightlist[light].lightlevel>>1);
+				lightlevel = 128 + (*sector->lightlist[light].locallightlevel>>1);
 			else if (!R_ThingIsFullBright(spr->mobj))
-				lightlevel = max(min(255, *sector->lightlist[light].lightlevel), 0);
+				lightlevel = max(min(255, *sector->lightlist[light].locallightlevel), 0);
 			if (!(spr->mobj->renderflags & RF_NOCOLORMAPS))
 			{
 				if (*sector->lightlist[light].extra_colormap)
@@ -1331,9 +1331,9 @@ boolean HWR_DrawModel(gl_vissprite_t *spr)
 			if (R_ThingIsFullDark(spr->mobj))
 				lightlevel = 0;
 			else if (R_ThingIsSemiBright(spr->mobj))
-				lightlevel = 128 + (sector->lightlevel>>1);
+				lightlevel = 128 + (sector->locallightlevel>>1);
 			else if (!R_ThingIsFullBright(spr->mobj))
-				lightlevel = max(min(255, sector->lightlevel), 0);
+				lightlevel = max(min(255, sector->locallightlevel), 0);
 			if (!(spr->mobj->renderflags & RF_NOCOLORMAPS))
 			{
 				if (sector->extra_colormap)

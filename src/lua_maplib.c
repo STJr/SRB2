@@ -46,6 +46,7 @@ enum sector_e {
 	sector_ceilingyscale,
 	sector_ceilingangle,
 	sector_lightlevel,
+	sector_locallightlevel,
 	sector_floorlightlevel,
 	sector_floorlightabsolute,
 	sector_floorlightsec,
@@ -91,6 +92,7 @@ static const char *const sector_opt[] = {
 	"ceilingyscale",
 	"ceilingangle",
 	"lightlevel",
+	"locallightlevel",
 	"floorlightlevel",
 	"floorlightabsolute",
 	"floorlightsec",
@@ -300,6 +302,7 @@ enum ffloor_e {
 	ffloor_topheight,
 	ffloor_toppic,
 	ffloor_toplightlevel,
+	ffloor_localtoplightlevel,
 	ffloor_topxoffs,
 	ffloor_topyoffs,
 	ffloor_topxscale,
@@ -334,6 +337,7 @@ static const char *const ffloor_opt[] = {
 	"topheight",
 	"toppic",
 	"toplightlevel",
+	"localtoplightlevel",
 	"topxoffs",
 	"topyoffs",
 	"topxscale",
@@ -794,6 +798,9 @@ static int sector_get(lua_State *L)
 	case sector_lightlevel:
 		lua_pushinteger(L, sector->lightlevel);
 		return 1;
+	case sector_locallightlevel:
+		lua_pushinteger(L, sector->locallightlevel);
+		return 1;
 	case sector_floorlightlevel:
 		lua_pushinteger(L, sector->floorlightlevel);
 		return 1;
@@ -980,6 +987,10 @@ static int sector_set(lua_State *L)
 		break;
 	case sector_lightlevel:
 		sector->lightlevel = (INT16)luaL_checkinteger(L, 3);
+		sector->locallightlevel = sector->lightlevel;
+		break;
+	case sector_locallightlevel:
+		sector->locallightlevel = (INT16)luaL_checkinteger(L, 3);
 		break;
 	case sector_floorlightlevel:
 		sector->floorlightlevel = (INT16)luaL_checkinteger(L, 3);
@@ -1997,6 +2008,9 @@ static int ffloor_get(lua_State *L)
 	case ffloor_toplightlevel:
 		lua_pushinteger(L, *ffloor->toplightlevel);
 		return 1;
+	case ffloor_localtoplightlevel:
+		lua_pushinteger(L, *ffloor->localtoplightlevel);
+		return 1;
 	case ffloor_topxoffs:
 		lua_pushfixed(L, *ffloor->topxoffs);
 		return 1;
@@ -2215,6 +2229,10 @@ static int ffloor_set(lua_State *L)
 		break;
 	case ffloor_toplightlevel:
 		*ffloor->toplightlevel = (INT16)luaL_checkinteger(L, 3);
+		*ffloor->localtoplightlevel = (INT16)luaL_checkinteger(L, 3);
+		break;
+	case ffloor_localtoplightlevel:
+		*ffloor->localtoplightlevel = (INT16)luaL_checkinteger(L, 3);
 		break;
 	case ffloor_topxoffs:
 		*ffloor->topxoffs = luaL_checkfixed(L, 3);

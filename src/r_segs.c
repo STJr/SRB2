@@ -345,7 +345,7 @@ void R_RenderMaskedSegRange(drawseg_t *ds, INT32 x1, INT32 x2)
 			//if (x1 > ds->x1)
 				//rlight->height -= (x1 - ds->x1)*rlight->heightstep;
 			rlight->startheight = rlight->height; // keep starting value here to reset for each repeat
-			rlight->lightlevel = *light->lightlevel;
+			rlight->lightlevel = *light->locallightlevel;
 			rlight->extra_colormap = *light->extra_colormap;
 			rlight->flags = light->flags;
 
@@ -370,7 +370,7 @@ void R_RenderMaskedSegRange(drawseg_t *ds, INT32 x1, INT32 x2)
 	{
 		if ((colfunc != colfuncs[COLDRAWFUNC_FUZZY])
 			|| (frontsector->extra_colormap && (frontsector->extra_colormap->flags & CMF_FOG)))
-			lightnum = R_SideLightLevel(curline->sidedef, frontsector->lightlevel) >> LIGHTSEGSHIFT;
+			lightnum = R_SideLightLevel(curline->sidedef, frontsector->locallightlevel) >> LIGHTSEGSHIFT;
 		else
 			lightnum = LIGHTLEVELS - 1;
 
@@ -873,12 +873,12 @@ void R_RenderThickSideRange(drawseg_t *ds, INT32 x1, INT32 x2, ffloor_t *pfloor)
 				rlight->botheightstep = (rlight->botheightstep-rlight->botheight)/(range);
 			}
 
-			rlight->lightlevel = *light->lightlevel;
+			rlight->lightlevel = *light->locallightlevel;
 			rlight->extra_colormap = *light->extra_colormap;
 
 			// Check if the current light effects the colormap/lightlevel
 			if (pfloor->fofflags & FOF_FOG)
-				rlight->lightnum = R_SideLightLevel(curline->sidedef, pfloor->master->frontsector->lightlevel) >> LIGHTSEGSHIFT;
+				rlight->lightnum = R_SideLightLevel(curline->sidedef, pfloor->master->frontsector->locallightlevel) >> LIGHTSEGSHIFT;
 			else
 				rlight->lightnum = R_SideLightLevel(curline->sidedef, rlight->lightlevel) >> LIGHTSEGSHIFT;
 
@@ -898,13 +898,13 @@ void R_RenderThickSideRange(drawseg_t *ds, INT32 x1, INT32 x2, ffloor_t *pfloor)
 	{
 		// Get correct light level!
 		if ((frontsector->extra_colormap && (frontsector->extra_colormap->flags & CMF_FOG)))
-			lightnum = R_SideLightLevel(curline->sidedef, frontsector->lightlevel) >> LIGHTSEGSHIFT;
+			lightnum = R_SideLightLevel(curline->sidedef, frontsector->locallightlevel) >> LIGHTSEGSHIFT;
 		else if (fog)
-			lightnum = R_SideLightLevel(curline->sidedef, pfloor->master->frontsector->lightlevel) >> LIGHTSEGSHIFT;
+			lightnum = R_SideLightLevel(curline->sidedef, pfloor->master->frontsector->locallightlevel) >> LIGHTSEGSHIFT;
 		else if (fuzzy)
 			lightnum = LIGHTLEVELS-1;
 		else
-			lightnum = R_SideLightLevel(curline->sidedef, R_FakeFlat(frontsector, &tempsec, &templight, &templight, false)->lightlevel) >> LIGHTSEGSHIFT;
+			lightnum = R_SideLightLevel(curline->sidedef, R_FakeFlat(frontsector, &tempsec, &templight, &templight, false)->locallightlevel) >> LIGHTSEGSHIFT;
 
 		if (pfloor->fofflags & FOF_FOG || (frontsector->extra_colormap && (frontsector->extra_colormap->flags & CMF_FOG)));
 			else if (curline->v1->y == curline->v2->y)
@@ -2332,7 +2332,7 @@ void R_StoreWallRange(INT32 start, INT32 stop)
 			|| worldlowslope != worldbottomslope
 			|| backsector->f_slope != frontsector->f_slope
 			|| backsector->floorpic != frontsector->floorpic
-			|| backsector->lightlevel != frontsector->lightlevel
+			|| backsector->locallightlevel != frontsector->locallightlevel
 			//SoM: 3/22/2000: Check floor x and y offsets.
 			|| backsector->floorxoffset != frontsector->floorxoffset
 			|| backsector->flooryoffset != frontsector->flooryoffset
@@ -2368,7 +2368,7 @@ void R_StoreWallRange(INT32 start, INT32 stop)
 			|| worldhighslope != worldtopslope
 			|| backsector->c_slope != frontsector->c_slope
 			|| backsector->ceilingpic != frontsector->ceilingpic
-			|| backsector->lightlevel != frontsector->lightlevel
+			|| backsector->locallightlevel != frontsector->locallightlevel
 			//SoM: 3/22/2000: Check floor x and y offsets.
 			|| backsector->ceilingxoffset != frontsector->ceilingxoffset
 			|| backsector->ceilingyoffset != frontsector->ceilingyoffset
@@ -2793,7 +2793,7 @@ void R_StoreWallRange(INT32 start, INT32 stop)
 		//  use different light tables
 		//  for horizontal / vertical / diagonal
 		// OPTIMIZE: get rid of LIGHTSEGSHIFT globally
-		lightnum = R_SideLightLevel(curline->sidedef, frontsector->lightlevel) >> LIGHTSEGSHIFT;
+		lightnum = R_SideLightLevel(curline->sidedef, frontsector->locallightlevel) >> LIGHTSEGSHIFT;
 
 		if (curline->v1->y == curline->v2->y)
 			lightnum--;
@@ -2925,7 +2925,7 @@ void R_StoreWallRange(INT32 start, INT32 stop)
 
 			}
 
-			rlight->lightlevel = *light->lightlevel;
+			rlight->lightlevel = *light->locallightlevel;
 			rlight->extra_colormap = *light->extra_colormap;
 			p++;
 		}

@@ -994,6 +994,7 @@ static void P_LoadSectors(UINT8 *data)
 		ss->ceilingpic = P_AddLevelFlat(ms->ceilingpic, foundflats);
 
 		ss->lightlevel = SHORT(ms->lightlevel);
+		ss->locallightlevel = ss->lightlevel;
 		ss->special = SHORT(ms->special);
 		Tag_FSet(&ss->tags, SHORT(ms->tag));
 
@@ -1747,7 +1748,10 @@ static void ParseTextmapSectorParameter(UINT32 i, const char *param, const char 
 	else if (fastcmp(param, "textureceiling"))
 		sectors[i].ceilingpic = P_AddLevelFlat(val, foundflats);
 	else if (fastcmp(param, "lightlevel"))
+	{
 		sectors[i].lightlevel = atol(val);
+		sectors[i].locallightlevel = sectors[i].lightlevel;
+	}
 	else if (fastcmp(param, "lightfloor"))
 		sectors[i].floorlightlevel = atol(val);
 	else if (fastcmp(param, "lightfloorabsolute") && fastcmp("true", val))
@@ -3074,6 +3078,7 @@ static void P_LoadTextmap(void)
 		sc->ceilingpic = 0;
 
 		sc->lightlevel = 255;
+		sc->locallightlevel = 255;
 
 		sc->special = 0;
 		Tag_FSet(&sc->tags, 0);

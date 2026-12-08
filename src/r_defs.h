@@ -254,6 +254,7 @@ typedef struct ffloor_s
 	fixed_t *topheight;
 	INT32 *toppic;
 	INT16 *toplightlevel;
+	INT16 *localtoplightlevel;
 	fixed_t *topxoffs;
 	fixed_t *topyoffs;
 	fixed_t *topxscale;
@@ -313,6 +314,7 @@ typedef struct lightlist_s
 {
 	fixed_t height;
 	INT16 *lightlevel;
+	INT16 *locallightlevel;
 	extracolormap_t **extra_colormap; // pointer-to-a-pointer, so we can react to colormap changes
 	INT32 flags;
 	ffloor_t *caster;
@@ -457,6 +459,7 @@ typedef struct sector_s
 	INT32 floorpic;
 	INT32 ceilingpic;
 	INT16 lightlevel;
+	INT16 locallightlevel;
 	INT16 special;
 	taglist_t tags;
 

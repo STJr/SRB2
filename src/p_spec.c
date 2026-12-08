@@ -2246,7 +2246,10 @@ static void P_ProcessLineSpecial(line_t *line, mobj_t *mo, sector_t *callsec)
 					}
 
 					if (!(line->args[1] & TMLC_NOSECTOR))
+					{
 						sectors[secnum].lightlevel = newlightlevel;
+						sectors[secnum].locallightlevel = newlightlevel;
+					}
 					if (!(line->args[1] & TMLC_NOFLOOR))
 					{
 						sectors[secnum].floorlightlevel = newfloorlightlevel;
@@ -3705,6 +3708,7 @@ static void P_ProcessLineSpecial(line_t *line, mobj_t *mo, sector_t *callsec)
 					else
 						sectors[secnum].lightlevel = line->args[1];
 					sectors[secnum].lightlevel = max(0, min(255, sectors[secnum].lightlevel));
+					sectors[secnum].locallightlevel = sectors[secnum].lightlevel;
 				}
 			}
 			break;
@@ -5567,6 +5571,7 @@ static ffloor_t *P_AddFakeFloor(sector_t *sec, sector_t *sec2, line_t *master, I
 	fflr->topheight = &sec2->ceilingheight;
 	fflr->toppic = &sec2->ceilingpic;
 	fflr->toplightlevel = &sec2->lightlevel;
+	fflr->localtoplightlevel = &sec2->locallightlevel;
 	fflr->topxoffs = &sec2->ceilingxoffset;
 	fflr->topyoffs = &sec2->ceilingyoffset;
 	fflr->topxscale = &sec2->ceilingxscale;
@@ -8471,7 +8476,10 @@ void T_Fade(fade_t *d)
 	{
 		// Finalize lighting, copypasta from P_AddFakeFloorFader
 		if (d->dolighting && !(d->rover->fofflags & FOF_NOSHADE) && d->destlightlevel > -1)
+		{
 			sectors[d->rover->secnum].lightlevel = d->destlightlevel;
+			sectors[d->rover->secnum].locallightlevel = d->destlightlevel;
+		}
 
 		// Finalize colormap
 		if (d->docolormap && !(d->rover->fofflags & FOF_NOSHADE) && sectors[d->rover->secnum].spawn_extra_colormap)

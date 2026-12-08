@@ -50,7 +50,10 @@ void T_FireFlicker(fireflicker_t *flick)
 	INT16 amount;
 
 	if (--flick->count)
+	{
+		flick->sector->locallightlevel = (cv_photosensitive.value ? flick->maxlight : flick->sector->lightlevel);
 		return;
+	}
 
 	amount = (INT16)((UINT8)(P_RandomByte() & 3) * 16);
 
@@ -58,6 +61,7 @@ void T_FireFlicker(fireflicker_t *flick)
 		flick->sector->lightlevel = flick->minlight;
 	else
 		flick->sector->lightlevel = flick->maxlight - amount;
+	flick->sector->locallightlevel = (cv_photosensitive.value ? flick->maxlight : flick->sector->lightlevel);
 
 	flick->count = flick->resetcount;
 }
@@ -99,6 +103,7 @@ fireflicker_t *P_SpawnAdjustableFireFlicker(sector_t *sector, INT16 lighta, INT1
 
 	// Make sure the starting light level is in range.
 	sector->lightlevel = max(flick->minlight, min(flick->maxlight, sector->lightlevel));
+	sector->locallightlevel = (cv_photosensitive.value ? flick->maxlight : sector->lightlevel);
 
 	return flick;
 }
@@ -121,6 +126,8 @@ void T_LightningFlash(lightflash_t *flash)
 		flash->sector->lightlevel = (INT16)flash->minlight;
 		P_RemoveLighting(flash->sector);
 	}
+
+	flash->sector->locallightlevel = (cv_photosensitive.value ? flash->minlight : flash->sector->lightlevel);
 }
 
 /** Spawns a one-time lightning flash.
@@ -130,9 +137,6 @@ void T_LightningFlash(lightflash_t *flash)
   */
 void P_SpawnLightningFlash(sector_t *sector)
 {
-	if (cv_photosensitive.value)
-		return;
-
 	INT32 maxlight;
 	INT32 minlight;
 
@@ -166,6 +170,7 @@ void P_SpawnLightningFlash(sector_t *sector)
 	flash->maxlight = maxlight;
 	flash->minlight = minlight;
 	sector->lightlevel = (INT16)flash->maxlight;
+	sector->locallightlevel = (cv_photosensitive.value ? minlight : sector->lightlevel);
 
 	sector->lightingdata = flash;
 }
@@ -182,7 +187,10 @@ void P_SpawnLightningFlash(sector_t *sector)
 void T_StrobeFlash(strobe_t *flash)
 {
 	if (--flash->count)
+	{
+		flash->sector->locallightlevel = (cv_photosensitive.value ? flash->maxlight : flash->sector->lightlevel);
 		return;
+	}
 
 	if (flash->sector->lightlevel == flash->minlight)
 	{
@@ -194,6 +202,8 @@ void T_StrobeFlash(strobe_t *flash)
 		flash->sector->lightlevel = flash->minlight;
 		flash->count = flash->darktime;
 	}
+
+	flash->sector->locallightlevel = (cv_photosensitive.value ? flash->maxlight : flash->sector->lightlevel);
 }
 
 /** Spawns an adjustable strobe light effect in a sector.
@@ -237,6 +247,7 @@ strobe_t *P_SpawnAdjustableStrobeFlash(sector_t *sector, INT16 lighta, INT16 lig
 
 	// Make sure the starting light level is in range.
 	sector->lightlevel = max(flash->minlight, min(flash->maxlight, sector->lightlevel));
+	sector->locallightlevel = (cv_photosensitive.value ? flash->maxlight : sector->lightlevel);
 
 	sector->lightingdata = flash;
 	return flash;
@@ -271,6 +282,8 @@ void T_Glow(glow_t *g)
 			}
 			break;
 	}
+
+	g->sector->locallightlevel = (cv_photosensitive.value ? g->maxlight : g->sector->lightlevel);
 }
 
 /** Spawns an adjustable glowing light effect in a sector.
@@ -311,6 +324,7 @@ glow_t *P_SpawnAdjustableGlowingLight(sector_t *sector, INT16 lighta, INT16 ligh
 
 	// Make sure the starting light level is in range.
 	sector->lightlevel = max(g->minlight, min(g->maxlight, sector->lightlevel));
+	sector->locallightlevel = (cv_photosensitive.value ? g->maxlight : sector->lightlevel);
 
 	sector->lightingdata = g;
 
@@ -404,4 +418,5 @@ void T_LightFade(lightlevel_t *ll)
 
 	ll->fixedcurlevel = ll->fixedcurlevel + ll->fixedpertic;
 	ll->sector->lightlevel = (ll->fixedcurlevel)>>FRACBITS;
+	ll->sector->locallightlevel = ll->sector->lightlevel;
 }
