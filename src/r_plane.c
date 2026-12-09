@@ -952,7 +952,7 @@ void R_DrawSinglePlane(visplane_t *pl)
 				// Hacked up support for alpha value in software mode Tails 09-24-2002
 				// ...unhacked by toaster 04-01-2021, re-hacked a little by sphere 19-11-2021
 				{
-					INT32 trans = (10*((256+12) - pl->ffloor->alpha))/255;
+					INT32 trans = (10*((256+12) - pl->ffloor->localalpha))/255;
 					if (trans >= 10)
 						return; // Don't even draw it
 					if (pl->ffloor->blend) // additive, (reverse) subtractive, modulative

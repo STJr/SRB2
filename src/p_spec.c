@@ -3215,7 +3215,7 @@ static void P_ProcessLineSpecial(line_t *line, mobj_t *mo, sector_t *callsec)
 							!(rover->spawnflags & FOF_RENDERSIDES) &&
 							!(rover->spawnflags & FOF_RENDERPLANES) &&
 							!(rover->fofflags & FOF_RENDERALL))
-							rover->alpha = 0;
+							rover->alpha = rover->localalpha = 0;
 
 						P_RemoveFakeFloorFader(rover);
 						P_FadeFakeFloor(rover,
@@ -3300,7 +3300,7 @@ static void P_ProcessLineSpecial(line_t *line, mobj_t *mo, sector_t *callsec)
 								!(rover->spawnflags & FOF_RENDERSIDES) &&
 								!(rover->spawnflags & FOF_RENDERPLANES) &&
 								!(rover->fofflags & FOF_RENDERALL))
-								rover->alpha = 0;
+								rover->alpha = rover->localalpha = 0;
 
 							P_RemoveFakeFloorFader(rover);
 							P_FadeFakeFloor(rover,
@@ -5640,6 +5640,7 @@ static ffloor_t *P_AddFakeFloor(sector_t *sec, sector_t *sec2, line_t *master, I
 		fflr->spawnflags = fflr->fofflags;
 	}
 	fflr->spawnalpha = fflr->alpha; // save for netgames
+	fflr->localalpha = fflr->alpha;
 
 	switch (blendmode)
 	{
@@ -5980,17 +5981,14 @@ void T_LaserFlash(laserthink_t *flash)
 			if (!(fflr->fofflags & FOF_EXISTS))
 				break;
 
-			if (!(cv_photosensitive.value))
-			{
-				if (leveltime & 2)
-					//fflr->flags |= FOF_RENDERALL;
-					fflr->alpha = 0xB0;
-				else
-					//fflr->flags &= ~FOF_RENDERALL;
-					fflr->alpha = 0x90;
-			}
-			else
+			if (leveltime & 2)
+				//fflr->flags |= FOF_RENDERALL;
 				fflr->alpha = 0xB0;
+			else
+				//fflr->flags &= ~FOF_RENDERALL;
+				fflr->alpha = 0x90;
+			
+			fflr->localalpha = (cv_photosensitive.value ? 0xB0 : fflr->alpha);
 
 			top    = P_GetFFloorTopZAt   (fflr, sector->soundorg.x, sector->soundorg.y);
 			bottom = P_GetFFloorBottomZAt(fflr, sector->soundorg.x, sector->soundorg.y);
@@ -8066,6 +8064,7 @@ static void P_ResetFakeFloorFader(ffloor_t *rover, fade_t *data, boolean finaliz
 					fadingdata->doghostfade,
 					fadingdata->exactalpha);
 			rover->alpha = fadingdata->alpha;
+			rover->localalpha = rover->alpha;
 
 			if (fadingdata->dolighting)
 				P_RemoveLighting(&sectors[rover->secnum]);
@@ -8099,7 +8098,7 @@ static boolean P_FadeFakeFloor(ffloor_t *rover, INT16 sourcevalue, INT16 destval
 		!(rover->spawnflags & FOF_RENDERSIDES) &&
 		!(rover->spawnflags & FOF_RENDERPLANES) &&
 		!(rover->fofflags & FOF_RENDERALL))
-		rover->alpha = 0;
+		rover->alpha = rover->localalpha = 0;
 
 	if (fadingdata)
 		alpha = fadingdata->alpha;
@@ -8319,6 +8318,7 @@ static boolean P_FadeFakeFloor(ffloor_t *rover, INT16 sourcevalue, INT16 destval
 			else // Opaque
 				rover->alpha = destvalue >= 243 ? destvalue : 255;
 		}
+		rover->localalpha = rover->alpha;
 	}
 
 	if (fadingdata)
@@ -8353,7 +8353,7 @@ static void P_AddFakeFloorFader(ffloor_t *rover, size_t sectornum, size_t ffloor
 		!(rover->spawnflags & FOF_RENDERSIDES) &&
 		!(rover->spawnflags & FOF_RENDERPLANES) &&
 		!(rover->fofflags & FOF_RENDERALL))
-		rover->alpha = 0;
+		rover->alpha = rover->localalpha = 0;
 
 	// already equal, nothing to do
 	if (rover->alpha == max(0, min(255, relative ? rover->alpha + destvalue : destvalue)))

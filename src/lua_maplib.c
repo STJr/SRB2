@@ -323,6 +323,7 @@ enum ffloor_e {
 	ffloor_next,
 	ffloor_prev,
 	ffloor_alpha,
+	ffloor_localalpha,
 	ffloor_blend,
 	ffloor_bustflags,
 	ffloor_busttype,
@@ -358,6 +359,7 @@ static const char *const ffloor_opt[] = {
 	"next",
 	"prev",
 	"alpha",
+	"localalpha",
 	"blend",
 	"bustflags",
 	"busttype",
@@ -2076,6 +2078,9 @@ static int ffloor_get(lua_State *L)
 	case ffloor_alpha:
 		lua_pushinteger(L, ffloor->alpha);
 		return 1;
+	case ffloor_localalpha:
+		lua_pushinteger(L, ffloor->localalpha);
+		return 1;
 	case ffloor_blend:
 		lua_pushinteger(L, ffloor->blend);
 		return 1;
@@ -2295,6 +2300,10 @@ static int ffloor_set(lua_State *L)
 	}
 	case ffloor_alpha:
 		ffloor->alpha = (INT32)luaL_checkinteger(L, 3);
+		ffloor->localalpha = ffloor->alpha;
+		break;
+	case ffloor_localalpha:
+		ffloor->localalpha = (INT32)luaL_checkinteger(L, 3);
 		break;
 	case ffloor_blend:
 		ffloor->blend = (INT32)luaL_checkinteger(L, 3);

@@ -781,7 +781,7 @@ void R_RenderThickSideRange(drawseg_t *ds, INT32 x1, INT32 x2, ffloor_t *pfloor)
 		// Hacked up support for alpha value in software mode Tails 09-24-2002
 		// ...unhacked by toaster 04-01-2021, re-hacked a little by sphere 19-11-2021
 		{
-			INT32 trans = (10*((256+12) - pfloor->alpha))/255;
+			INT32 trans = (10*((256+12) - pfloor->localalpha))/255;
 			if (trans >= 10)
 				return; // Don't even draw it
 			if (pfloor->blend) // additive, (reverse) subtractive, modulative

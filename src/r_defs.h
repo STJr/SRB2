@@ -284,6 +284,7 @@ typedef struct ffloor_s
 
 	INT32 lastlight;
 	INT32 alpha;
+	INT32 localalpha;
 	UINT8 blend; // blendmode
 	tic_t norender; // for culling
 
