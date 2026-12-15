@@ -1288,6 +1288,7 @@ boolean HWR_DrawModel(gl_vissprite_t *spr)
 	modelspr2frames_t *spr2frames = NULL;
 	FTransform p;
 	FSurfaceInfo Surf;
+	mobj_t *mobj = (spr->mobj->flags2 & MF2_LINKDRAW) && spr->mobj->tracer ? spr->mobj->tracer : spr->mobj;
 
 	if (!cv_glmodels.value)
 		return false;
@@ -1303,24 +1304,24 @@ boolean HWR_DrawModel(gl_vissprite_t *spr)
 
 	// MD2 colormap fix
 	// colormap test
-	if (spr->mobj->subsector)
+	if (mobj->subsector)
 	{
-		sector_t *sector = spr->mobj->subsector->sector;
+		sector_t *sector = mobj->subsector->sector;
 		UINT8 lightlevel = 255;
 		extracolormap_t *colormap = NULL;
 		if (sector->numlights)
 		{
 			INT32 light;
 
-			light = P_GetSectorLightNumAt(sector, spr->mobj->x, spr->mobj->y, spr->mobj->z + spr->mobj->height);
+			light = P_GetSectorLightNumAt(sector, mobj->x, mobj->y, mobj->z + mobj->height);
 
-			if (R_ThingIsFullDark(spr->mobj))
+			if (R_ThingIsFullDark(mobj))
 				lightlevel = 0;
-			else if (R_ThingIsSemiBright(spr->mobj))
+			else if (R_ThingIsSemiBright(mobj))
 				lightlevel = 128 + (*sector->lightlist[light].lightlevel>>1);
-			else if (!R_ThingIsFullBright(spr->mobj))
+			else if (!R_ThingIsFullBright(mobj))
 				lightlevel = max(min(255, *sector->lightlist[light].lightlevel), 0);
-			if (!(spr->mobj->renderflags & RF_NOCOLORMAPS))
+			if (!(mobj->renderflags & RF_NOCOLORMAPS))
 			{
 				if (*sector->lightlist[light].extra_colormap)
 					colormap = *sector->lightlist[light].extra_colormap;
@@ -1328,13 +1329,13 @@ boolean HWR_DrawModel(gl_vissprite_t *spr)
 		}
 		else
 		{
-			if (R_ThingIsFullDark(spr->mobj))
+			if (R_ThingIsFullDark(mobj))
 				lightlevel = 0;
-			else if (R_ThingIsSemiBright(spr->mobj))
+			else if (R_ThingIsSemiBright(mobj))
 				lightlevel = 128 + (sector->lightlevel>>1);
-			else if (!R_ThingIsFullBright(spr->mobj))
+			else if (!R_ThingIsFullBright(mobj))
 				lightlevel = max(min(255, sector->lightlevel), 0);
-			if (!(spr->mobj->renderflags & RF_NOCOLORMAPS))
+			if (!(mobj->renderflags & RF_NOCOLORMAPS))
 			{
 				if (sector->extra_colormap)
 					colormap = sector->extra_colormap;

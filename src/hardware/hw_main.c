@@ -3016,7 +3016,8 @@ static void HWR_SplitSprite(gl_vissprite_t *spr)
 	float ttop, tbot, tmult;
 	float bheight;
 	float realheight, heightmult;
-	const sector_t *sector = spr->mobj->subsector->sector;
+	mobj_t *mobj = ((spr->mobj->flags2 & MF2_LINKDRAW) && spr->mobj->tracer) ? spr->mobj->tracer : spr->mobj;
+	const sector_t *sector = mobj->subsector->sector;
 	const lightlist_t *list = sector->lightlist;
 	float endrealtop, endrealbot, endtop, endbot;
 	float endbheight;
@@ -3163,27 +3164,27 @@ static void HWR_SplitSprite(gl_vissprite_t *spr)
 	i = 0;
 	temp = FLOAT_TO_FIXED(realtop);
 
-	if (R_ThingIsFullBright(spr->mobj))
+	if (R_ThingIsFullBright(mobj))
 		lightlevel = 255;
-	else if (R_ThingIsFullDark(spr->mobj))
+	else if (R_ThingIsFullDark(mobj))
 		lightlevel = 0;
 	else
 		lightset = false;
 
 	for (i = 1; i < sector->numlights; i++)
 	{
-		fixed_t h = P_GetLightZAt(&sector->lightlist[i], spr->mobj->x, spr->mobj->y);
+		fixed_t h = P_GetLightZAt(&sector->lightlist[i], mobj->x, mobj->y);
 		if (h <= temp)
 		{
 			if (!lightset)
 				lightlevel = max(min(*list[i-1].lightlevel, 255), 0);
-			if (!(spr->mobj->renderflags & RF_NOCOLORMAPS))
+			if (!(mobj->renderflags & RF_NOCOLORMAPS))
 				colormap = *list[i-1].extra_colormap;
 			break;
 		}
 	}
 
-	if (R_ThingIsSemiBright(spr->mobj))
+	if (R_ThingIsSemiBright(mobj))
 		lightlevel = 128 + (lightlevel>>1);
 
 	for (i = 0; i < sector->numlights; i++)
@@ -3196,7 +3197,7 @@ static void HWR_SplitSprite(gl_vissprite_t *spr)
 		{
 			if (!lightset)
 				lightlevel = max(min(*list[i].lightlevel, 255), 0);
-			if (!(spr->mobj->renderflags & RF_NOCOLORMAPS))
+			if (!(mobj->renderflags & RF_NOCOLORMAPS))
 				colormap = *list[i].extra_colormap;
 		}
 
@@ -3358,15 +3359,16 @@ static void HWR_DrawSprite(gl_vissprite_t *spr)
 	FOutVector wallVerts[4];
 	patch_t *gpatch;
 	FSurfaceInfo Surf;
+	mobj_t *mobj = ((spr->mobj->flags2 & MF2_LINKDRAW) && spr->mobj->tracer) ? spr->mobj->tracer : spr->mobj;
 	const boolean splat = R_ThingIsFloorSprite(spr->mobj);
 
 	if (!spr->mobj)
 		return;
 
-	if (!spr->mobj->subsector)
+	if (!mobj->subsector)
 		return;
 
-	if (spr->mobj->subsector->sector->numlights && !splat)
+	if (mobj->subsector->sector->numlights && !splat)
 	{
 		HWR_SplitSprite(spr);
 		return;
@@ -3557,35 +3559,35 @@ static void HWR_DrawSprite(gl_vissprite_t *spr)
 
 	// colormap test
 	{
-		sector_t *sector = spr->mobj->subsector->sector;
+		sector_t *sector = mobj->subsector->sector;
 		UINT8 lightlevel = 0;
 		boolean lightset = true;
 		extracolormap_t *colormap = NULL;
 
-		if (R_ThingIsFullBright(spr->mobj))
+		if (R_ThingIsFullBright(mobj))
 			lightlevel = 255;
-		else if (R_ThingIsFullDark(spr->mobj))
+		else if (R_ThingIsFullDark(mobj))
 			lightlevel = 0;
 		else
 			lightset = false;
 
-		if (!(spr->mobj->renderflags & RF_NOCOLORMAPS))
+		if (!(mobj->renderflags & RF_NOCOLORMAPS))
 			colormap = sector->extra_colormap;
 
 		if (splat && sector->numlights)
 		{
-			INT32 light = R_GetPlaneLight(sector, spr->mobj->z, false);
+			INT32 light = R_GetPlaneLight(sector, mobj->z, false);
 
 			if (!lightset)
 				lightlevel = max(min(*sector->lightlist[light].lightlevel, 255), 0);
 
-			if (*sector->lightlist[light].extra_colormap && !(spr->mobj->renderflags & RF_NOCOLORMAPS))
+			if (*sector->lightlist[light].extra_colormap && !(mobj->renderflags & RF_NOCOLORMAPS))
 				colormap = *sector->lightlist[light].extra_colormap;
 		}
 		else if (!lightset)
 			lightlevel = max(min(sector->lightlevel, 255), 0);
 
-		if (R_ThingIsSemiBright(spr->mobj))
+		if (R_ThingIsSemiBright(mobj))
 			lightlevel = 128 + (lightlevel>>1);
 
 		HWR_Lighting(&Surf, lightlevel, colormap);
