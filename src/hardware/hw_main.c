@@ -3164,7 +3164,7 @@ static void HWR_SplitSprite(gl_vissprite_t *spr)
 	i = 0;
 	temp = FLOAT_TO_FIXED(realtop);
 
-	if (R_ThingIsFullBright(mobj))
+	if (R_ThingIsFullBright(spr->mobj) || R_ThingIsFullBright(mobj))
 		lightlevel = 255;
 	else if (R_ThingIsFullDark(mobj))
 		lightlevel = 0;
@@ -3564,7 +3564,7 @@ static void HWR_DrawSprite(gl_vissprite_t *spr)
 		boolean lightset = true;
 		extracolormap_t *colormap = NULL;
 
-		if (R_ThingIsFullBright(mobj))
+		if (R_ThingIsFullBright(spr->mobj) || R_ThingIsFullBright(mobj))
 			lightlevel = 255;
 		else if (R_ThingIsFullDark(mobj))
 			lightlevel = 0;
