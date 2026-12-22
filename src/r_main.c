@@ -134,7 +134,7 @@ static CV_PossibleValue_t fov_cons_t[] = {{MINFOV*FRACUNIT, "MIN"}, {MAXFOV*FRAC
 static CV_PossibleValue_t translucenthud_cons_t[] = {{0, "MIN"}, {10, "MAX"}, {0, NULL}};
 static CV_PossibleValue_t maxportals_cons_t[] = {{0, "MIN"}, {12, "MAX"}, {0, NULL}}; // lmao rendering 32 portals, you're a card
 static CV_PossibleValue_t homremoval_cons_t[] = {{0, "No"}, {1, "Yes"}, {2, "Flash"}, {0, NULL}};
-static CV_PossibleValue_t quakes_cons_t[] = {{0, "Off"}, {1, "Limited"}, {2, "Full"}, {0, NULL}};
+static CV_PossibleValue_t quakes_cons_t[] = {{0, "Off"}, {1, "Full"}, {2, "Reduced"}, {0, NULL}};
 
 static void R_SetFov(fixed_t playerfov);
 
@@ -1130,7 +1130,7 @@ void R_SetupFrame(player_t *player)
 	if (cv_quakes.value > 0 && quake.time && !ispaused)
 	{
 		fixed_t ir = quake.intensity>>1;
-		if (cv_quakes.value == 1 && ir > FRACUNIT)
+		if (cv_quakes.value == 2 && ir > FRACUNIT)
 			ir = FRACUNIT;
 
 		if (quake.epicenter) {
