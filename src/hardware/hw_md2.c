@@ -1307,20 +1307,21 @@ boolean HWR_DrawModel(gl_vissprite_t *spr)
 	if (mobj->subsector)
 	{
 		sector_t *sector = mobj->subsector->sector;
-		UINT8 lightlevel = 255;
+		UINT8 lightlevel;
 		extracolormap_t *colormap = NULL;
 		if (sector->numlights)
 		{
 			INT32 light;
 
 			light = P_GetSectorLightNumAt(sector, mobj->x, mobj->y, mobj->z + mobj->height);
+			lightlevel = max(min(255, *sector->lightlist[light].lightlevel), 0);
 
-			if (R_ThingIsFullDark(mobj))
+			if ((R_ThingIsFullBright(spr->mobj) || R_ThingIsFullBright(mobj)))
+				lightlevel = 255;
+			else if (R_ThingIsFullDark(mobj))
 				lightlevel = 0;
 			else if (R_ThingIsSemiBright(mobj))
 				lightlevel = 128 + (*sector->lightlist[light].lightlevel>>1);
-			else if (!(R_ThingIsFullBright(spr->mobj) || R_ThingIsFullBright(mobj)))
-				lightlevel = max(min(255, *sector->lightlist[light].lightlevel), 0);
 			if (!(mobj->renderflags & RF_NOCOLORMAPS))
 			{
 				if (*sector->lightlist[light].extra_colormap)
@@ -1329,12 +1330,13 @@ boolean HWR_DrawModel(gl_vissprite_t *spr)
 		}
 		else
 		{
-			if (R_ThingIsFullDark(mobj))
+			lightlevel = max(min(255, sector->lightlevel), 0);
+			if ((R_ThingIsFullBright(spr->mobj) || R_ThingIsFullBright(mobj)))
+				lightlevel = 255;
+			else if (R_ThingIsFullDark(mobj))
 				lightlevel = 0;
 			else if (R_ThingIsSemiBright(mobj))
 				lightlevel = 128 + (sector->lightlevel>>1);
-			else if (!(R_ThingIsFullBright(spr->mobj) || R_ThingIsFullBright(mobj)))
-				lightlevel = max(min(255, sector->lightlevel), 0);
 			if (!(mobj->renderflags & RF_NOCOLORMAPS))
 			{
 				if (sector->extra_colormap)
