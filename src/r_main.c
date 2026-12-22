@@ -1129,9 +1129,9 @@ void R_SetupFrame(player_t *player)
 
 	if (cv_quakes.value > 0 && quake.time && !ispaused)
 	{
-		fixed_t ir = quake.intensity>>1;
+		fixed_t ir = quake.intensity;
 		if (cv_quakes.value == 2 && ir > FRACUNIT)
-			ir = FRACUNIT;
+			ir /= 2;
 
 		if (quake.epicenter) {
 			// Calculate 3D distance from epicenter, using the camera.
