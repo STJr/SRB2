@@ -1129,7 +1129,7 @@ void R_SetupFrame(player_t *player)
 
 	if (cv_quakes.value > 0 && quake.time && !ispaused)
 	{
-		fixed_t ir = quake.intensity;
+		fixed_t ir = quake.intensity>>1;
 		if (cv_quakes.value == 2 && ir > FRACUNIT)
 			ir /= 2;
 
