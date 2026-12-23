@@ -134,6 +134,7 @@ static CV_PossibleValue_t fov_cons_t[] = {{MINFOV*FRACUNIT, "MIN"}, {MAXFOV*FRAC
 static CV_PossibleValue_t translucenthud_cons_t[] = {{0, "MIN"}, {10, "MAX"}, {0, NULL}};
 static CV_PossibleValue_t maxportals_cons_t[] = {{0, "MIN"}, {12, "MAX"}, {0, NULL}}; // lmao rendering 32 portals, you're a card
 static CV_PossibleValue_t homremoval_cons_t[] = {{0, "No"}, {1, "Yes"}, {2, "Flash"}, {0, NULL}};
+static CV_PossibleValue_t quakes_cons_t[] = {{0, "Off"}, {1, "Full"}, {2, "Reduced"}, {0, NULL}};
 
 static void R_SetFov(fixed_t playerfov);
 
@@ -171,6 +172,8 @@ consvar_t cv_renderfloors = CVAR_INIT ("r_renderfloors", "On", 0, CV_OnOff, NULL
 consvar_t cv_renderthings = CVAR_INIT ("r_renderthings", "On", 0, CV_OnOff, NULL);
 consvar_t cv_ffloorclip = CVAR_INIT ("r_ffloorclip", "On", 0, CV_OnOff, NULL);
 consvar_t cv_spriteclip = CVAR_INIT ("r_spriteclip", "On", 0, CV_OnOff, NULL);
+consvar_t cv_photosensitive = CVAR_INIT ("photosensitive", "Off", CV_SAVE, CV_OnOff, NULL);
+consvar_t cv_quakes = CVAR_INIT ("quakes", "Full", CV_SAVE, quakes_cons_t, NULL);
 
 consvar_t cv_homremoval = CVAR_INIT ("homremoval", "No", CV_SAVE, homremoval_cons_t, NULL);
 
@@ -1124,9 +1127,11 @@ void R_SetupFrame(player_t *player)
 		}
 	}
 
-	if (quake.time && !ispaused)
+	if (cv_quakes.value > 0 && quake.time && !ispaused)
 	{
 		fixed_t ir = quake.intensity>>1;
+		if (cv_quakes.value == 2 && ir > FRACUNIT)
+			ir /= 2;
 
 		if (quake.epicenter) {
 			// Calculate 3D distance from epicenter, using the camera.
@@ -1633,6 +1638,8 @@ void R_RegisterEngineStuff(void)
 	CV_RegisterVar(&cv_renderthings);
 	CV_RegisterVar(&cv_ffloorclip);
 	CV_RegisterVar(&cv_spriteclip);
+	CV_RegisterVar(&cv_photosensitive);
+	CV_RegisterVar(&cv_quakes);
 
 	CV_RegisterVar(&cv_cam_dist);
 	CV_RegisterVar(&cv_cam_still);

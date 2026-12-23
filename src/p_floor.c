@@ -768,6 +768,7 @@ void T_StartCrumble(crumble_t *crumble)
 						continue;
 
 					rover->alpha = crumble->origalpha;
+					rover->localalpha = rover->alpha;
 
 					if (rover->alpha == 0xff)
 						rover->fofflags &= ~FOF_TRANSLUCENT;
@@ -818,6 +819,7 @@ void T_StartCrumble(crumble_t *crumble)
 						if (rover->alpha == 0xff)
 							rover->fofflags &= ~FOF_TRANSLUCENT;
 					}
+					rover->localalpha = rover->alpha;
 				}
 			}
 		}

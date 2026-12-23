@@ -5165,17 +5165,17 @@ INT32 P_GetSectorLightNumAt(sector_t *sector, fixed_t x, fixed_t y, fixed_t z)
 	return light;
 }
 
-INT32 P_GetLightLevelFromSectorAt(sector_t *sector, fixed_t x, fixed_t y, fixed_t z)
+INT32 P_GetLightLevelFromSectorAt(sector_t *sector, fixed_t x, fixed_t y, fixed_t z, boolean uselocal)
 {
 	if (sector->numlights)
-		return *sector->lightlist[P_GetSectorLightNumAt(sector, x, y, z)].lightlevel;
+		return (uselocal ? *sector->lightlist[P_GetSectorLightNumAt(sector, x, y, z)].locallightlevel : *sector->lightlist[P_GetSectorLightNumAt(sector, x, y, z)].lightlevel);
 	else
-		return sector->lightlevel;
+		return (uselocal ? sector->locallightlevel : sector->lightlevel);
 }
 
-INT32 P_GetSectorLightLevelAt(fixed_t x, fixed_t y, fixed_t z)
+INT32 P_GetSectorLightLevelAt(fixed_t x, fixed_t y, fixed_t z, boolean uselocal)
 {
-	return P_GetLightLevelFromSectorAt(R_PointInSubsector(x, y)->sector, x, y, z);
+	return P_GetLightLevelFromSectorAt(R_PointInSubsector(x, y)->sector, x, y, z, uselocal);
 }
 
 extracolormap_t *P_GetColormapFromSectorAt(sector_t *sector, fixed_t x, fixed_t y, fixed_t z)
