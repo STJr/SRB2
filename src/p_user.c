@@ -4707,6 +4707,7 @@ void P_DoSpinDashDust(player_t *player)
 		if (P_MobjWasRemoved(particle))
 			return;
 
+		particle->renderflags |= RF_PHOTOSENSITIVE;
 		if (player->mo->eflags & (MFE_TOUCHWATER|MFE_UNDERWATER)) // overrides fire version
 			P_SetMobjState(particle, S_SPINDUST_BUBBLE1);
 		else if (player->powers[pw_shield] == SH_ELEMENTAL)
@@ -7990,6 +7991,7 @@ void P_SpawnSkidDust(player_t *player, fixed_t radius, boolean sound)
 	particle = P_SpawnMobjFromMobj(mo, 0, 0, 0, MT_SPINDUST);
 	if (P_MobjWasRemoved(particle))
 		return;
+	particle->renderflags |= RF_PHOTOSENSITIVE;
 	if (radius >>= FRACBITS)
 	{
 		P_UnsetThingPosition(particle);
@@ -9232,6 +9234,7 @@ void P_Earthquake(mobj_t *inflictor, mobj_t *source, fixed_t radius)
 	{
 		quake.epicenter = NULL;
 		quake.intensity = 8*inflictor->scale;
+		
 		quake.time = 8;
 		quake.radius = scaledradius;
 	}

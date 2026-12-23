@@ -2261,13 +2261,19 @@ static int lib_pGetSectorLightLevelAt(lua_State *L)
 	fixed_t x = luaL_checkfixed(L, 2);
 	fixed_t y = luaL_checkfixed(L, 3);
 	fixed_t z = luaL_checkfixed(L, 4);
+	// TODO: Use this for a different MR
+	// boolean use_local = false;
+	// if (!lua_isnoneornil(L, 5))
+	// {
+	// 	use_local = luaL_checkboolean(L, 5);
+	// }
 	INLEVEL
 	if (has_sector && !sector)
 		return LUA_ErrInvalid(L, "sector_t");
 	if (sector)
-		lua_pushinteger(L, P_GetLightLevelFromSectorAt(sector, x, y, z));
+		lua_pushinteger(L, P_GetLightLevelFromSectorAt(sector, x, y, z, false));
 	else
-		lua_pushinteger(L, P_GetSectorLightLevelAt(x, y, z));
+		lua_pushinteger(L, P_GetSectorLightLevelAt(x, y, z, false));
 	return 1;
 }
 
@@ -3012,6 +3018,7 @@ static int lib_pStartQuake(lua_State *L)
 
 	// These things are actually used in 2.1.
 	quake.intensity = q_intensity;
+
 	quake.time = q_time;
 	return 0;
 }

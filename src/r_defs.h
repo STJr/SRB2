@@ -254,6 +254,7 @@ typedef struct ffloor_s
 	fixed_t *topheight;
 	INT32 *toppic;
 	INT16 *toplightlevel;
+	INT16 *localtoplightlevel;
 	fixed_t *topxoffs;
 	fixed_t *topyoffs;
 	fixed_t *topxscale;
@@ -283,6 +284,7 @@ typedef struct ffloor_s
 
 	INT32 lastlight;
 	INT32 alpha;
+	INT32 localalpha;
 	UINT8 blend; // blendmode
 	tic_t norender; // for culling
 
@@ -313,6 +315,7 @@ typedef struct lightlist_s
 {
 	fixed_t height;
 	INT16 *lightlevel;
+	INT16 *locallightlevel;
 	extracolormap_t **extra_colormap; // pointer-to-a-pointer, so we can react to colormap changes
 	INT32 flags;
 	ffloor_t *caster;
@@ -457,6 +460,7 @@ typedef struct sector_s
 	INT32 floorpic;
 	INT32 ceilingpic;
 	INT16 lightlevel;
+	INT16 locallightlevel;
 	INT16 special;
 	taglist_t tags;
 
@@ -945,6 +949,8 @@ typedef enum
 	RF_SEMIBRIGHT       = (RF_FULLBRIGHT | RF_FULLDARK), // between sector bright and full bright
 
 	RF_NOCOLORMAPS      = 0x00000400,   // Sprite is not drawn with colormaps
+
+	RF_PHOTOSENSITIVE   = 0x00000800,   // Sprite is drawn 1/3rd as opaque
 
 	RF_SPRITETYPEMASK   = 0x00003000,   // --Different sprite types
 	RF_PAPERSPRITE      = 0x00001000,   // Paper sprite

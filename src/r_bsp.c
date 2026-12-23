@@ -255,11 +255,11 @@ sector_t *R_FakeFlat(sector_t *sec, sector_t *tempsec, INT32 *floorlightlevel,
 {
 	if (floorlightlevel)
 		*floorlightlevel = sec->floorlightsec == -1 ?
-			(sec->floorlightabsolute ? sec->floorlightlevel : max(0, min(255, sec->lightlevel + sec->floorlightlevel))) : sectors[sec->floorlightsec].lightlevel;
+			(sec->floorlightabsolute ? sec->floorlightlevel : max(0, min(255, sec->locallightlevel + sec->floorlightlevel))) : sectors[sec->floorlightsec].locallightlevel;
 
 	if (ceilinglightlevel)
 		*ceilinglightlevel = sec->ceilinglightsec == -1 ?
-			(sec->ceilinglightabsolute ? sec->ceilinglightlevel : max(0, min(255, sec->lightlevel + sec->ceilinglightlevel))) : sectors[sec->ceilinglightsec].lightlevel;
+			(sec->ceilinglightabsolute ? sec->ceilinglightlevel : max(0, min(255, sec->locallightlevel + sec->ceilinglightlevel))) : sectors[sec->ceilinglightsec].locallightlevel;
 
 	// if (sec->midmap != -1)
 	//	mapnum = sec->midmap;
@@ -322,14 +322,15 @@ sector_t *R_FakeFlat(sector_t *sec, sector_t *tempsec, INT32 *floorlightlevel,
 			}
 
 			tempsec->lightlevel = s->lightlevel;
+			tempsec->locallightlevel = s->locallightlevel;
 
 			if (floorlightlevel)
-			*floorlightlevel = s->floorlightsec == -1 ? (s->floorlightabsolute ? s->floorlightlevel : max(0, min(255, s->lightlevel + s->floorlightlevel)))
-					: sectors[s->floorlightsec].lightlevel;
+			*floorlightlevel = s->floorlightsec == -1 ? (s->floorlightabsolute ? s->floorlightlevel : max(0, min(255, s->locallightlevel + s->floorlightlevel)))
+					: sectors[s->floorlightsec].locallightlevel;
 
 			if (ceilinglightlevel)
-			*ceilinglightlevel = s->ceilinglightsec == -1 ? (s->ceilinglightabsolute ? s->ceilinglightlevel : max(0, min(255, s->lightlevel + s->ceilinglightlevel)))
-					: sectors[s->ceilinglightsec].lightlevel;
+			*ceilinglightlevel = s->ceilinglightsec == -1 ? (s->ceilinglightabsolute ? s->ceilinglightlevel : max(0, min(255, s->locallightlevel + s->ceilinglightlevel)))
+					: sectors[s->ceilinglightsec].locallightlevel;
 		}
 		else if (heightsec != -1 && viewz >= sectors[heightsec].ceilingheight
 			&& sec->ceilingheight > s->ceilingheight)
@@ -366,14 +367,15 @@ sector_t *R_FakeFlat(sector_t *sec, sector_t *tempsec, INT32 *floorlightlevel,
 			}
 
 			tempsec->lightlevel = s->lightlevel;
+			tempsec->locallightlevel = s->locallightlevel;
 
 			if (floorlightlevel)
-			*floorlightlevel = s->floorlightsec == -1 ? (s->floorlightabsolute ? s->floorlightlevel : max(0, min(255, s->lightlevel + s->floorlightlevel)))
-					: sectors[s->floorlightsec].lightlevel;
+			*floorlightlevel = s->floorlightsec == -1 ? (s->floorlightabsolute ? s->floorlightlevel : max(0, min(255, s->locallightlevel + s->floorlightlevel)))
+					: sectors[s->floorlightsec].locallightlevel;
 
 			if (ceilinglightlevel)
-			*ceilinglightlevel = s->ceilinglightsec == -1 ? (s->ceilinglightabsolute ? s->ceilinglightlevel : max(0, min(255, s->lightlevel + s->ceilinglightlevel)))
-					: sectors[s->ceilinglightsec].lightlevel;
+			*ceilinglightlevel = s->ceilinglightsec == -1 ? (s->ceilinglightabsolute ? s->ceilinglightlevel : max(0, min(255, s->locallightlevel + s->ceilinglightlevel)))
+					: sectors[s->ceilinglightsec].locallightlevel;
 		}
 		sec = tempsec;
 	}
@@ -394,7 +396,7 @@ boolean R_IsEmptyLine(seg_t *line, sector_t *front, sector_t *back)
 		&& back->floorpic == front->floorpic
 		&& back->f_slope == front->f_slope
 		&& back->c_slope == front->c_slope
-		&& back->lightlevel == front->lightlevel
+		&& back->locallightlevel == front->locallightlevel
 		&& !line->sidedef->midtexture
 		// Check offsets and scale too!
 		&& back->floorxoffset == front->floorxoffset
@@ -983,7 +985,7 @@ static void R_Subsector(size_t num)
 				light = R_GetPlaneLight(frontsector, planecenterz, viewz < heightcheck);
 
 				ffloor[numffloors].plane = R_FindPlane(rover->master->frontsector, *rover->bottomheight, *rover->bottompic,
-					R_FloorLightLevel(rover->master->frontsector, *frontsector->lightlist[light].lightlevel), *rover->bottomxoffs, *rover->bottomyoffs,
+					R_FloorLightLevel(rover->master->frontsector, *frontsector->lightlist[light].locallightlevel), *rover->bottomxoffs, *rover->bottomyoffs,
 					*rover->bottomxscale, *rover->bottomyscale, *rover->bottomangle,
 					*frontsector->lightlist[light].extra_colormap, rover, NULL, *rover->b_slope, NULL);
 
@@ -1013,7 +1015,7 @@ static void R_Subsector(size_t num)
 				light = R_GetPlaneLight(frontsector, planecenterz, viewz < heightcheck);
 
 				ffloor[numffloors].plane = R_FindPlane(rover->master->frontsector, *rover->topheight, *rover->toppic,
-					R_CeilingLightLevel(rover->master->frontsector, *frontsector->lightlist[light].lightlevel), *rover->topxoffs, *rover->topyoffs,
+					R_CeilingLightLevel(rover->master->frontsector, *frontsector->lightlist[light].locallightlevel), *rover->topxoffs, *rover->topyoffs,
 					*rover->topxscale, *rover->topyscale, *rover->topangle,
 					*frontsector->lightlist[light].extra_colormap, rover, NULL, *rover->t_slope, NULL);
 
@@ -1056,7 +1058,7 @@ static void R_Subsector(size_t num)
 			{
 				light = R_GetPlaneLight(frontsector, polysec->floorheight, viewz < polysec->floorheight);
 				ffloor[numffloors].plane = R_FindPlane(polysec, polysec->floorheight, polysec->floorpic,
-					(light == -1 ? frontsector->lightlevel : *frontsector->lightlist[light].lightlevel),
+					(light == -1 ? frontsector->locallightlevel : *frontsector->lightlist[light].locallightlevel),
 					polysec->floorxoffset, polysec->flooryoffset,
 					polysec->floorxscale, polysec->flooryscale,
 					polysec->floorangle-po->angle,
@@ -1081,7 +1083,7 @@ static void R_Subsector(size_t num)
 			{
 				light = R_GetPlaneLight(frontsector, polysec->floorheight, viewz < polysec->floorheight);
 				ffloor[numffloors].plane = R_FindPlane(polysec, polysec->ceilingheight, polysec->ceilingpic,
-					(light == -1 ? frontsector->lightlevel : *frontsector->lightlist[light].lightlevel),
+					(light == -1 ? frontsector->locallightlevel : *frontsector->lightlist[light].locallightlevel),
 					polysec->ceilingxoffset, polysec->ceilingyoffset,
 					polysec->ceilingxscale, polysec->ceilingyscale,
 					polysec->ceilingangle-po->angle,
@@ -1163,12 +1165,12 @@ void R_CheckSectorLightLists(sector_t *sector, sector_t *fakeflat, INT32 *floorl
 
 		INT32 light = R_GetPlaneLight(fakeflat, floorcenterz, false);
 		if (fakeflat->floorlightsec == -1 && !fakeflat->floorlightabsolute)
-			*floorlightlevel = max(0, min(255, *fakeflat->lightlist[light].lightlevel + fakeflat->floorlightlevel));
+			*floorlightlevel = max(0, min(255, *fakeflat->lightlist[light].locallightlevel + fakeflat->floorlightlevel));
 		*floorcolormap = *fakeflat->lightlist[light].extra_colormap;
 
 		light = R_GetPlaneLight(fakeflat, ceilingcenterz, false);
 		if (fakeflat->ceilinglightsec == -1 && !fakeflat->ceilinglightabsolute)
-			*ceilinglightlevel = max(0, min(255, *fakeflat->lightlist[light].lightlevel + fakeflat->ceilinglightlevel));
+			*ceilinglightlevel = max(0, min(255, *fakeflat->lightlist[light].locallightlevel + fakeflat->ceilinglightlevel));
 		*ceilingcolormap = *fakeflat->lightlist[light].extra_colormap;
 	}
 }
@@ -1215,6 +1217,7 @@ void R_Prep3DFloors(sector_t *sector)
 	sector->lightlist[0].height = heighttest + 1;
 	sector->lightlist[0].slope = sector->c_slope;
 	sector->lightlist[0].lightlevel = &sector->lightlevel;
+	sector->lightlist[0].locallightlevel = &sector->locallightlevel;
 	sector->lightlist[0].caster = NULL;
 	sector->lightlist[0].extra_colormap = &sector->extra_colormap;
 	sector->lightlist[0].flags = 0;
@@ -1268,16 +1271,19 @@ void R_Prep3DFloors(sector_t *sector)
 		if (best->fofflags & FOF_NOSHADE)
 		{
 			sector->lightlist[i].lightlevel = sector->lightlist[i-1].lightlevel;
+			sector->lightlist[i].locallightlevel = sector->lightlist[i-1].locallightlevel;
 			sector->lightlist[i].extra_colormap = sector->lightlist[i-1].extra_colormap;
 		}
 		else if (best->fofflags & FOF_COLORMAPONLY)
 		{
 			sector->lightlist[i].lightlevel = sector->lightlist[i-1].lightlevel;
+			sector->lightlist[i].locallightlevel = sector->lightlist[i-1].locallightlevel;
 			sector->lightlist[i].extra_colormap = &sec->extra_colormap;
 		}
 		else
 		{
 			sector->lightlist[i].lightlevel = best->toplightlevel;
+			sector->lightlist[i].locallightlevel = best->localtoplightlevel;
 			sector->lightlist[i].extra_colormap = &sec->extra_colormap;
 		}
 
@@ -1287,6 +1293,7 @@ void R_Prep3DFloors(sector_t *sector)
 			if (bestheight == heighttest) ///TODO: do this in a more efficient way -Red
 			{
 				sector->lightlist[i].lightlevel = sector->lightlist[best->lastlight].lightlevel;
+				sector->lightlist[i].locallightlevel = sector->lightlist[best->lastlight].locallightlevel;
 				sector->lightlist[i].extra_colormap =
 					sector->lightlist[best->lastlight].extra_colormap;
 			}

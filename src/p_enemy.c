@@ -12709,6 +12709,7 @@ void A_MineExplode(void *data)
 	quake.epicenter = NULL;
 	quake.radius = FixedMul(512*FRACUNIT, actor->scale);
 	quake.intensity = 8*FRACUNIT;
+	
 	quake.time = TICRATE/3;
 
 	P_RadiusAttack(actor, actor->tracer, 192*FRACUNIT, DMG_CANHURTSELF, true);
@@ -13263,6 +13264,7 @@ void A_DoNPCSkid(void *data)
 		mobj_t *particle = P_SpawnMobjFromMobj(actor, 0, 0, 0, MT_SPINDUST);
 		if (!P_MobjWasRemoved(particle))
 		{
+			particle->renderflags |= RF_PHOTOSENSITIVE;
 			particle->tics = 10;
 
 			P_SetScale(particle, 2*actor->scale/3, true);
@@ -14021,6 +14023,7 @@ void A_TNTExplode(void *data)
 	epicenter.y = actor->y;
 	epicenter.z = actor->z;
 	quake.intensity = 9*FRACUNIT;
+
 	quake.time = TICRATE/6;
 	quake.epicenter = &epicenter;
 	quake.radius = FixedMul(512*FRACUNIT, actor->scale);

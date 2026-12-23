@@ -980,6 +980,7 @@ static int sector_set(lua_State *L)
 		break;
 	case sector_lightlevel:
 		sector->lightlevel = (INT16)luaL_checkinteger(L, 3);
+		sector->locallightlevel = sector->lightlevel;
 		break;
 	case sector_floorlightlevel:
 		sector->floorlightlevel = (INT16)luaL_checkinteger(L, 3);
@@ -2215,6 +2216,7 @@ static int ffloor_set(lua_State *L)
 		break;
 	case ffloor_toplightlevel:
 		*ffloor->toplightlevel = (INT16)luaL_checkinteger(L, 3);
+		*ffloor->localtoplightlevel = (INT16)luaL_checkinteger(L, 3);
 		break;
 	case ffloor_topxoffs:
 		*ffloor->topxoffs = luaL_checkfixed(L, 3);
@@ -2277,6 +2279,7 @@ static int ffloor_set(lua_State *L)
 	}
 	case ffloor_alpha:
 		ffloor->alpha = (INT32)luaL_checkinteger(L, 3);
+		ffloor->localalpha = ffloor->alpha;
 		break;
 	case ffloor_blend:
 		ffloor->blend = (INT32)luaL_checkinteger(L, 3);
